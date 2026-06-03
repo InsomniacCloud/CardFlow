@@ -1,0 +1,1 @@
+Archived date: 2026-06-03 Reason: old Rocket/New preview export and temporary standalone dashboard shell archived before editable Next.js implementation Note: files are kept only as visual/UI reference
