@@ -1,0 +1,86 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String?
+  email     String   @unique
+  cards     Card[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Card {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  slug      String   @unique
+  fullName  String
+  jobTitle  String?
+  company   String?
+  email     String?
+  phone     String?
+  website   String?
+  location  String?
+  bio       String?
+  avatarUrl String?
+  logoUrl   String?
+  themeJson String?
+  isActive  Boolean  @default(true)
+
+  links     CardLink[]
+  events    AnalyticsEvent[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([slug])
+}
+
+model CardLink {
+  id        String   @id @default(cuid())
+  cardId    String
+  card      Card     @relation(fields: [cardId], references: [id], onDelete: Cascade)
+
+  label     String
+  url       String
+  type      String   @default("custom")
+  sortOrder Int      @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([cardId])
+}
+
+model AnalyticsEvent {
+  id          String   @id @default(cuid())
+  cardId      String
+  card        Card     @relation(fields: [cardId], references: [id], onDelete: Cascade)
+
+  type        String
+  source      String?
+  linkId      String?
+  linkUrl     String?
+  visitorHash String?
+  userAgent   String?
+  referrer    String?
+  country     String?
+  city        String?
+
+  createdAt   DateTime @default(now())
+
+  @@index([cardId])
+  @@index([type])
+  @@index([source])
+  @@index([visitorHash])
+  @@index([createdAt])
+}
